@@ -29,6 +29,19 @@ jobs:
         run: python scripts/check_frontend.py
       - name: Check application entry point
         run: test -s index.html
+  deploy_backend:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render backend deployment when configured
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::notice::Backend deployment skipped. Add the RENDER_DEPLOY_HOOK repository secret after creating the Render service."
+            exit 0
+          fi
+          curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK"
   deploy:
     needs: validate
     runs-on: ubuntu-latest
